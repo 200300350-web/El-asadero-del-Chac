@@ -123,14 +123,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 calc(20 * var(--u)) calc(28 * var(--u)) rgba(45, 25, 15, 0.24));
+      filter: drop-shadow(0 calc(20 * var(--u)) calc(28 * var(--u)) rgba(45, 25, 15, 0.26));
     }
 
+    /* Fixed 100% + object-fit: contain prevents iOS Safari distortion & keeps dishes sharp */
     .hero-dish img {
       width: 100%;
-      height: auto;
-      max-height: 100%;
+      height: 100%;
       object-fit: contain;
+      object-position: center;
       display: block;
     }
 
@@ -358,28 +359,28 @@
 
     /* Mobile & Tablet layout (vw <= 820 || vh > vw) */
     html.is-mobile .header {
-      left: 20px;
-      right: 20px;
-      top: 16px;
+      left: 16px;
+      right: 16px;
+      top: 14px;
       height: 40px;
     }
 
     html.is-mobile .logo {
-      font-size: 19px;
+      font-size: clamp(16px, 4.6vw, 20px);
     }
 
     html.is-mobile .account {
-      font-size: 14px;
-      gap: 10px;
+      font-size: clamp(13px, 3.5vw, 15px);
+      gap: 8px;
     }
 
     html.is-mobile .tabs {
       position: fixed;
-      top: 54px;
+      top: 56px;
       left: 50%;
       transform: translateX(-50%);
-      gap: 14px;
-      font-size: 13px;
+      gap: clamp(9px, 3vw, 18px);
+      font-size: clamp(11.5px, 3.2vw, 14px);
       max-width: calc(100vw - 16px);
     }
 
@@ -387,16 +388,20 @@
       padding: 6px 0;
     }
 
+    html.is-mobile .hero-dish {
+      padding: 0 12px;
+    }
+
     html.is-mobile .order-now {
       font-size: 15px;
-      bottom: 22px;
-      padding: 10px 16px;
+      bottom: max(22px, env(safe-area-inset-bottom, 22px));
+      padding: 10px 18px;
     }
 
     html.is-mobile .arrow-btn {
       width: 48px;
       height: 48px;
-      bottom: 12px;
+      bottom: max(12px, calc(env(safe-area-inset-bottom, 12px) - 2px));
     }
 
     html.is-mobile .arrow-btn--prev {
@@ -437,9 +442,11 @@
       top: 0;
       right: 0;
       bottom: 0;
+      height: 100vh;
+      height: 100dvh;
       width: min(440px, 100vw);
       z-index: 40;
-      background: rgba(28, 18, 15, 0.84);
+      background: rgba(28, 18, 15, 0.88);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border-left: 1px solid rgba(255, 255, 255, 0.16);
@@ -456,12 +463,13 @@
     }
 
     .drawer-header {
-      padding: 22px 24px 16px;
+      padding: 20px 22px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-shrink: 0;
     }
 
     .drawer-brand {
@@ -473,9 +481,9 @@
     }
 
     .drawer-sub {
-      font-size: 12px;
-      opacity: 0.78;
-      margin: 2px 0 0;
+      font-size: 11.5px;
+      opacity: 0.82;
+      margin: 3px 0 0;
       font-weight: 500;
     }
 
@@ -492,6 +500,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
       transition: background 0.2s ease;
     }
 
@@ -502,13 +511,13 @@
     .drawer-body {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 24px 24px;
+      padding: 16px 22px 20px;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
     }
 
     .menu-category {
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .menu-category-title {
@@ -595,22 +604,51 @@
     }
 
     .drawer-footer {
-      padding: 16px 24px 22px;
+      padding: 14px 22px max(18px, env(safe-area-inset-bottom, 18px));
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(18, 11, 9, 0.55);
+      background: rgba(18, 11, 9, 0.65);
+      flex-shrink: 0;
+    }
+
+    /* Modality selector: Recoger en sucursal vs Comer ahí */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.85);
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      text-align: center;
+    }
+
+    .mode-btn.is-selected {
+      background: #FFFFFF;
+      color: #241612;
+      border-color: #FFFFFF;
     }
 
     .cart-summary-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-      font-size: 15px;
+      margin-bottom: 12px;
+      font-size: 14px;
       font-weight: 600;
     }
 
     .cart-total-val {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       color: #F6D887;
     }
@@ -625,7 +663,7 @@
       font-family: 'Poppins', system-ui, sans-serif;
       font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
       transition: opacity 0.2s ease, transform 0.15s ease;
@@ -657,12 +695,12 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .order-input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(255, 255, 255, 0.08);
@@ -679,6 +717,22 @@
     .order-input:focus {
       border-color: rgba(255, 255, 255, 0.45);
       background: rgba(255, 255, 255, 0.12);
+    }
+
+    .order-input--hidden {
+      display: none;
+    }
+
+    .order-error {
+      margin: -4px 0 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #FFD166;
+      min-height: 0;
+    }
+
+    .order-error:empty {
+      display: none;
     }
 
     .wa-reopen-link {
@@ -796,7 +850,7 @@
     <div class="drawer-header">
       <div>
         <h2 class="drawer-brand" id="drawer-title">El Asadero del CHAC</h2>
-        <p class="drawer-sub">Todo al carbón · Tacos · Quesadillas · Aguas Frescas</p>
+        <p class="drawer-sub">📍 Sucursal Av. Mayapán (SM 95, Cancún) · Todo al carbón</p>
       </div>
       <button type="button" class="drawer-close" id="drawer-close" aria-label="Cerrar menú">&times;</button>
     </div>
@@ -813,12 +867,18 @@
     </div>
 
     <div class="drawer-footer" id="drawer-footer">
+      <div class="mode-selector" role="radiogroup" aria-label="Modalidad de entrega">
+        <button type="button" class="mode-btn is-selected" data-mode="Recoger en sucursal" aria-checked="true">🛍️ Recoger en sucursal</button>
+        <button type="button" class="mode-btn" data-mode="A domicilio" aria-checked="false">🛵 A domicilio</button>
+      </div>
       <div class="order-inputs">
         <input type="text" class="order-input" id="customer-name" placeholder="Tu nombre (opcional)" maxlength="50">
-        <input type="text" class="order-input" id="order-notes" placeholder="Notas: sin repollo, salsa aparte, para llevar..." maxlength="120">
+        <input type="text" class="order-input order-input--hidden" id="delivery-address" placeholder="Dirección de entrega y referencias" maxlength="140">
+        <input type="text" class="order-input" id="order-notes" placeholder="Notas: sin repollo, salsa aparte..." maxlength="120">
       </div>
+      <p class="order-error" id="order-error" role="alert"></p>
       <div class="cart-summary-row">
-        <span>Total — El Asadero del CHAC</span>
+        <span>Total estimado</span>
         <span class="cart-total-val" id="cart-total">$0 MXN</span>
       </div>
       <button type="button" class="checkout-btn checkout-btn--wa" id="btn-checkout" disabled>
@@ -831,8 +891,9 @@
     (() => {
       'use strict';
 
-      // Cambia este número por el WhatsApp real de cocina: 52 + 10 dígitos (sin espacios ni signos)
+      // IMPORTANTE: Mantén aquí tu número real de WhatsApp de cocina (52 + 10 dígitos, sin espacios ni signos)
       const WHATSAPP_NUMBER = '529983227517';
+      const BRANCH_NAME = 'Av. Mayapán (SM 95, Cancún)';
 
       // Floor shadows shared across all slides: [cx, cy, w, h]
       const FLOOR_SHADOWS = [
@@ -996,7 +1057,8 @@
           color: '#D4A59A',
           imgSrc: 'img/poc-chuc.png',
           heroSvg: SVGS.heroPocChuc,
-          heroBox: [430, 215, 580, 480],
+          heroBox: [430, 220, 580, 480],
+          mobileHeroBox: [445, 290, 550, 430],
           pieces: [
             ['cabbage',       372, 165, 120,   0, false, 'floaters'],
             ['ember',         960, 224, 114,  14, false, 'floaters'],
@@ -1012,7 +1074,8 @@
           color: '#E8998D',
           imgSrc: 'img/campechana.png',
           heroSvg: SVGS.heroCampechana,
-          heroBox: [430, 215, 580, 480],
+          heroBox: [430, 220, 580, 480],
+          mobileHeroBox: [445, 290, 550, 430],
           pieces: [
             ['chili',         372, 162, 132, -24, false, 'floaters'],
             ['cabbage',       960, 225, 128,  12, false, 'floaters'],
@@ -1028,7 +1091,8 @@
           color: '#C7A892',
           imgSrc: 'img/tokio.png',
           heroSvg: SVGS.heroTokio,
-          heroBox: [430, 215, 580, 480],
+          heroBox: [430, 220, 580, 480],
+          mobileHeroBox: [445, 290, 550, 430],
           pieces: [
             ['ember',         380, 152, 122, -12, false, 'floaters'],
             ['chili',         966, 220, 134,  14, true,  'floaters'],
@@ -1045,6 +1109,7 @@
           imgSrc: 'img/quesadilla.png',
           heroSvg: SVGS.heroQuesadilla,
           heroBox: [440, 225, 560, 460],
+          mobileHeroBox: [450, 295, 540, 420],
           pieces: [
             ['cheese',        374, 148, 130,  -8, false, 'floaters'],
             ['ember',         955, 222, 118,  20, false, 'floaters'],
@@ -1061,6 +1126,7 @@
           imgSrc: 'img/bebidas.png',
           heroSvg: SVGS.heroBebidas,
           heroBox: [480, 145, 480, 560],
+          mobileHeroBox: [480, 245, 480, 490],
           pieces: [
             ['iceCube',       378, 165, 118, -12, false, 'floaters'],
             ['cinnamon',      965, 222, 128,  18, false, 'floaters'],
@@ -1172,8 +1238,11 @@
       const btnNewOrder = document.getElementById('btn-new-order');
       const drawerFooterEl = document.getElementById('drawer-footer');
       const customerNameInput = document.getElementById('customer-name');
+      const deliveryAddressInput = document.getElementById('delivery-address');
       const orderNotesInput = document.getElementById('order-notes');
+      const orderErrorEl = document.getElementById('order-error');
       const btnWaFallback = document.getElementById('btn-wa-fallback');
+      const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
 
       const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       let prefersReducedMotion = reduceMotionQuery.matches;
@@ -1189,6 +1258,7 @@
       let isMobile = false;
       let revealFinished = false;
       let isDrawerOpen = false;
+      let selectedMode = 'Recoger en sucursal';
 
       const slideRefs = [];
       const cart = {};
@@ -1359,24 +1429,24 @@
           });
 
           // 3. Centered hero dish layer (loads img/*.png with automatic white-bg removal & SVG fallback)
-          const [hx, hy, hw, hh] = slide.heroBox;
           const heroEl = document.createElement('div');
           heroEl.className = 'hero-dish';
-          heroEl.style.left = `calc(${hx} * var(--u))`;
-          heroEl.style.top = `calc(${hy} * var(--u))`;
-          heroEl.style.width = `calc(${hw} * var(--u))`;
-          heroEl.style.height = `calc(${hh} * var(--u))`;
 
           const imgEl = document.createElement('img');
           imgEl.src = slide.imgSrc;
           imgEl.alt = `${slide.name} — El Asadero del CHAC`;
           imgEl.draggable = false;
+          imgEl.decoding = 'async';
 
           const fallbackEl = document.createElement('div');
           fallbackEl.className = 'hero-fallback';
           fallbackEl.innerHTML = slide.heroSvg;
 
-          imgEl.onload = () => cleanWhiteBgAndCrop(imgEl);
+          imgEl.onload = () => {
+            imgEl.style.display = 'block';
+            fallbackEl.classList.remove('is-visible');
+            cleanWhiteBgAndCrop(imgEl);
+          };
           imgEl.onerror = () => {
             imgEl.style.display = 'none';
             fallbackEl.classList.add('is-visible');
@@ -1417,7 +1487,7 @@
           section.appendChild(frame);
           stage.appendChild(section);
 
-          slideRefs.push({ section, frame, layers, wordEl, data: slide });
+          slideRefs.push({ section, frame, layers, wordEl, heroEl, data: slide });
         });
       }
 
@@ -1441,16 +1511,20 @@
       }
 
       /**
-       * Size and vertically align each giant word on the shared cap line (y = 403.5)
+       * Size and vertically align each giant word & hero box for desktop vs mobile
        */
-      function layoutWords() {
+      function layoutSlides() {
         const vw = window.innerWidth;
         const visibleFrameWidth = isMobile
           ? Math.min(1440, vw / unitPx) * 0.92
           : 1330;
         const targetMaxWidth = isMobile ? visibleFrameWidth : 1400;
 
-        slideRefs.forEach(({ wordEl, data }) => {
+        // On mobile, place the giant word slightly higher so both the dish name
+        // and the full taco/quesadilla photo stand out clearly without overlapping.
+        const capCenterY = isMobile ? 252 : 403.5;
+
+        slideRefs.forEach(({ wordEl, heroEl, data }) => {
           const defaultSize = 445;
           const inkAt100Default = measureInkWidth(data.name, 0.005);
           const inkAtDefault = inkAt100Default * (defaultSize / 100);
@@ -1464,12 +1538,19 @@
             fontSize = Math.min(defaultSize, (targetMaxWidth / inkAt100Tight) * 100);
           }
 
-          const baseline = 403.5 + (0.698 * fontSize) / 2;
+          const baseline = capCenterY + (0.698 * fontSize) / 2;
           const top = baseline - 0.85 * fontSize;
 
           wordEl.style.fontSize = `calc(${fontSize.toFixed(2)} * var(--u))`;
           wordEl.style.letterSpacing = `${tracking}em`;
           wordEl.style.top = `calc(${top.toFixed(2)} * var(--u))`;
+
+          // Apply mobile-tuned or desktop hero box so images are crisp & generously sized
+          const [hx, hy, hw, hh] = isMobile && data.mobileHeroBox ? data.mobileHeroBox : data.heroBox;
+          heroEl.style.left = `calc(${hx} * var(--u))`;
+          heroEl.style.top = `calc(${hy} * var(--u))`;
+          heroEl.style.width = `calc(${hw} * var(--u))`;
+          heroEl.style.height = `calc(${hh} * var(--u))`;
         });
       }
 
@@ -1493,7 +1574,7 @@
         }
 
         document.documentElement.style.setProperty('--u', `${unitPx}px`);
-        layoutWords();
+        layoutSlides();
         updateUnderline(false);
       }
 
@@ -1778,6 +1859,27 @@
         drawerBackdrop.setAttribute('aria-hidden', 'true');
       }
 
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedMode = btn.dataset.mode;
+          modeButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-selected', active);
+            b.setAttribute('aria-checked', active ? 'true' : 'false');
+          });
+          const isDelivery = selectedMode === 'A domicilio';
+          deliveryAddressInput.classList.toggle('order-input--hidden', !isDelivery);
+          orderErrorEl.textContent = '';
+          if (isDelivery) {
+            deliveryAddressInput.focus();
+          }
+        });
+      });
+
+      deliveryAddressInput.addEventListener('input', () => {
+        orderErrorEl.textContent = '';
+      });
+
       menuListEl.addEventListener('click', (e) => {
         const btn = e.target.closest('.qty-btn');
         if (!btn) return;
@@ -1808,15 +1910,29 @@
         if (waLines.length === 0) return;
 
         const customerName = customerNameInput.value.trim();
+        const deliveryAddress = deliveryAddressInput.value.trim();
         const orderNotes = orderNotesInput.value.trim();
+
+        if (selectedMode === 'A domicilio' && !deliveryAddress) {
+          orderErrorEl.textContent = 'Por favor escribe tu dirección para envío a domicilio.';
+          deliveryAddressInput.focus();
+          return;
+        }
+        orderErrorEl.textContent = '';
 
         const messageParts = [
           '🔥 *NUEVO PEDIDO — El Asadero del CHAC* 🔥',
+          `📍 *Sucursal:* ${BRANCH_NAME}`,
+          `🛎️ *Modalidad:* ${selectedMode}`,
           ''
         ];
 
         if (customerName) {
           messageParts.push(`👤 *Cliente:* ${customerName}`);
+        }
+
+        if (selectedMode === 'A domicilio' && deliveryAddress) {
+          messageParts.push(`🏠 *Dirección:* ${deliveryAddress}`);
         }
 
         messageParts.push('📋 *Orden:*');
@@ -1836,13 +1952,14 @@
         window.open(waUrl, '_blank', 'noopener,noreferrer');
 
         btnWaFallback.href = waUrl;
-        confirmDetailsEl.textContent = `Resumen listo para cocina (${summaryParts.join(', ')}) por $${total} MXN. Solo presiona "Enviar" en WhatsApp.`;
+        confirmDetailsEl.textContent = `Orden para "${selectedMode}" (${summaryParts.join(', ')}) por $${total} MXN. Solo presiona "Enviar" en WhatsApp.`;
         menuListEl.style.display = 'none';
         drawerFooterEl.style.display = 'none';
         orderConfirmEl.classList.add('is-visible');
 
         Object.keys(cart).forEach((k) => { cart[k] = 0; });
         customerNameInput.value = '';
+        deliveryAddressInput.value = '';
         orderNotesInput.value = '';
         updateCartSummary();
       });
