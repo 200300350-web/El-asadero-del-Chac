@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Asadero del CHAC — Todo al carbón</title>
+
+  <!-- Google Fonts: Poppins (500, 600, 700) & Baloo 2 (800) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Poppins:wght@500;600;700&display=swap">
+
+  <style>
+    :root {
+      --u: 1px;
+      --fy: 0px;
+      --n: clamp(0.5px, min(100vw / 1440, 100vh / 900), 1.3px);
+    }
+
+    html.is-mobile {
+      --n: 1px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #D4A59A;
+      font-family: 'Poppins', system-ui, sans-serif;
+      color: #FFFFFF;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      touch-action: pan-y;
+    }
+
+    /* Full-viewport product stage */
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Individual menu slide */
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      visibility: hidden;
+      z-index: 0;
+      will-change: clip-path;
+    }
+
+    .slide.is-active {
+      visibility: visible;
+      z-index: 2;
+    }
+
+    .slide.is-incoming {
+      visibility: visible;
+      z-index: 1;
+    }
+
+    /* 1440 x 900 design frame */
+    .frame {
+      position: absolute;
+      width: calc(1440 * var(--u));
+      height: calc(900 * var(--u));
+      left: calc(50% - 720 * var(--u));
+      top: calc(50% - 450 * var(--u) + var(--fy, 0px));
+    }
+
+    /* Five full-size parallax layers in stacking order */
+    .layer {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+
+    .layer--word     { z-index: 1; }
+    .layer--shadow   { z-index: 2; }
+    .layer--hero     { z-index: 3; }
+    .layer--floaters { z-index: 4; }
+    .layer--corners  { z-index: 5; }
+
+    /* Giant flavour / dish word */
+    .flavour-word {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      margin: 0;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      color: #FFFFFF;
+      pointer-events: none;
+    }
+
+    /* Soft floor shadows */
+    .floor-shadow {
+      position: absolute;
+      background: radial-gradient(closest-side, rgba(60, 32, 24, 0.24), transparent);
+      border-radius: 50%;
+      filter: blur(calc(4 * var(--u)));
+      pointer-events: none;
+    }
+
+    /* Centered hero dish (never bobs) */
+    .hero-dish {
+      position: absolute;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 calc(20 * var(--u)) calc(28 * var(--u)) rgba(45, 25, 15, 0.24));
+    }
+
+    .hero-dish img {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hero-dish .hero-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-dish .hero-fallback.is-visible {
+      display: block;
+    }
+
+    .hero-dish svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating ingredient pieces */
+    .piece-outer {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .piece-outer.is-mirrored {
+      transform: scaleX(-1);
+    }
+
+    .layer--corners .piece-outer {
+      filter: blur(calc(9 * var(--u)));
+    }
+
+    .piece-inner {
+      width: 100%;
+      height: 100%;
+      animation-name: bob;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+      will-change: transform;
+      filter: drop-shadow(0 calc(8 * var(--u)) calc(12 * var(--u)) rgba(50, 24, 16, 0.16));
+    }
+
+    .piece-inner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes bob {
+      from {
+        transform: translateY(calc(-7 * var(--u))) rotate(calc(var(--rot, 0deg) - 3deg));
+      }
+      to {
+        transform: translateY(calc(7 * var(--u))) rotate(calc(var(--rot, 0deg) + 3deg));
+      }
+    }
+
+    /* Fixed UI overlay */
+    .ui {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .ui a,
+    .ui button {
+      pointer-events: auto;
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      outline-offset: 4px;
+    }
+
+    .ui-text {
+      text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+    }
+
+    /* Opening reveal initial state (uses separate `translate` property) */
+    .ui-reveal {
+      opacity: 0;
+      translate: 0 14px;
+    }
+
+    .ui-reveal.is-revealed {
+      opacity: 1;
+      translate: 0 0;
+      transition: opacity 1000ms cubic-bezier(0.22, 0.8, 0.3, 1),
+                  translate 1000ms cubic-bezier(0.22, 0.8, 0.3, 1);
+    }
+
+    /* Header row */
+    .header {
+      position: fixed;
+      left: calc(50 * var(--n));
+      right: calc(50 * var(--n));
+      top: calc(26 * var(--n));
+      height: calc(50 * var(--n));
+      display: flex;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Baloo 2', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: calc(28 * var(--n));
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    /* Flavour tabs */
+    .tabs {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: calc(40 * var(--n));
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: calc(19 * var(--n));
+      line-height: 1;
+    }
+
+    .tab-btn {
+      padding: calc(6 * var(--n)) 0;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .tab-underline {
+      position: absolute;
+      bottom: calc(-2 * var(--n));
+      left: 0;
+      height: 2px;
+      background-color: #FFFFFF;
+      border-radius: 2px;
+      pointer-events: none;
+      box-shadow: 0 1px 6px rgba(90, 50, 30, 0.24);
+      transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+                  width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .tab-underline.no-transition {
+      transition: none !important;
+    }
+
+    /* Account / Cart & Menu actions */
+    .account {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: calc(18 * var(--n));
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: calc(19 * var(--n));
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .account-sep {
+      opacity: 0.9;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Bottom controls */
+    .order-now {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(36 * var(--n));
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: calc(21 * var(--n));
+      letter-spacing: 0.2em;
+      padding: calc(10 * var(--n)) calc(18 * var(--n));
+      white-space: nowrap;
+      line-height: 1.2;
+      transition: opacity 0.2s ease;
+    }
+
+    .order-now:hover {
+      opacity: 0.85;
+    }
+
+    .arrow-btn {
+      position: fixed;
+      bottom: calc(30 * var(--n));
+      width: calc(52 * var(--n));
+      height: calc(52 * var(--n));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .arrow-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .arrow-btn--prev {
+      left: calc(36 * var(--n));
+    }
+
+    .arrow-btn--next {
+      right: calc(36 * var(--n));
+    }
+
+    .arrow-btn svg {
+      width: calc(28 * var(--n));
+      height: calc(28 * var(--n));
+      display: block;
+      filter: drop-shadow(0 1px 6px rgba(90, 50, 30, 0.24));
+    }
+
+    /* Mobile & Tablet layout (vw <= 820 || vh > vw) */
+    html.is-mobile .header {
+      left: 20px;
+      right: 20px;
+      top: 16px;
+      height: 40px;
+    }
+
+    html.is-mobile .logo {
+      font-size: 19px;
+    }
+
+    html.is-mobile .account {
+      font-size: 14px;
+      gap: 10px;
+    }
+
+    html.is-mobile .tabs {
+      position: fixed;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      gap: 14px;
+      font-size: 13px;
+      max-width: calc(100vw - 16px);
+    }
+
+    html.is-mobile .tab-btn {
+      padding: 6px 0;
+    }
+
+    html.is-mobile .order-now {
+      font-size: 15px;
+      bottom: 22px;
+      padding: 10px 16px;
+    }
+
+    html.is-mobile .arrow-btn {
+      width: 48px;
+      height: 48px;
+      bottom: 12px;
+    }
+
+    html.is-mobile .arrow-btn--prev {
+      left: 8px;
+    }
+
+    html.is-mobile .arrow-btn--next {
+      right: 8px;
+    }
+
+    html.is-mobile .arrow-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* =====================================================================
+       Frosted-Glass Menu & Quick-Order Drawer
+    ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(24, 14, 10, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      z-index: 40;
+      background: rgba(28, 18, 15, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.3, 1);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-brand {
+      font-family: 'Baloo 2', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .drawer-sub {
+      font-size: 12px;
+      opacity: 0.78;
+      margin: 2px 0 0;
+      font-weight: 500;
+    }
+
+    .drawer-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .drawer-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 24px 24px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+
+    .menu-category {
+      margin-bottom: 22px;
+    }
+
+    .menu-category-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.62);
+      margin: 0 0 10px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 8px;
+    }
+
+    .menu-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .menu-item-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 2px;
+    }
+
+    .menu-item-desc {
+      font-size: 11.5px;
+      opacity: 0.74;
+      margin: 0 0 4px;
+      line-height: 1.35;
+    }
+
+    .menu-item-price {
+      font-size: 13px;
+      font-weight: 600;
+      color: #F6D887;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .qty-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .qty-btn:active {
+      transform: scale(0.92);
+    }
+
+    .qty-val {
+      min-width: 18px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .drawer-footer {
+      padding: 16px 24px 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(18, 11, 9, 0.55);
+    }
+
+    .cart-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .cart-total-val {
+      font-size: 19px;
+      font-weight: 700;
+      color: #F6D887;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      background: #FFFFFF;
+      color: #241612;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .checkout-btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .checkout-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .checkout-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .checkout-btn--wa {
+      background: #25D366;
+      color: #0B2615;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .order-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .order-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .order-input::placeholder {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .order-input:focus {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .wa-reopen-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: #25D366;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .order-confirm {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .order-confirm.is-visible {
+      display: block;
+    }
+
+    .order-confirm-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(138, 198, 180, 0.22);
+      border: 2px solid #8AC6B4;
+      color: #8AC6B4;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .order-confirm h3 {
+      margin: 0 0 8px;
+      font-family: 'Baloo 2', system-ui, sans-serif;
+      font-size: 24px;
+    }
+
+    .order-confirm p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+
+    /* Reduced motion overrides */
+    @media (prefers-reduced-motion: reduce) {
+      .piece-inner {
+        animation: none !important;
+        transform: rotate(var(--rot, 0deg)) !important;
+      }
+
+      .tab-underline {
+        transition: none !important;
+      }
+
+      .ui-reveal {
+        opacity: 1 !important;
+        translate: 0 0 !important;
+        transition: none !important;
+      }
+
+      .drawer, .drawer-backdrop {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport product stage -->
+  <main class="stage" id="stage" aria-label="Especialidades de El Asadero del CHAC"></main>
+
+  <!-- Fixed UI overlay -->
+  <div class="ui">
+    <header class="header">
+      <a href="#" class="logo ui-text ui-reveal" id="ui-logo">El Asadero del CHAC</a>
+
+      <nav class="tabs ui-reveal" id="ui-tabs" aria-label="Menú principal">
+        <button type="button" class="tab-btn ui-text" data-index="0" aria-current="true">Poc Chuc</button>
+        <button type="button" class="tab-btn ui-text" data-index="1">Campechana</button>
+        <button type="button" class="tab-btn ui-text" data-index="2">Tokio</button>
+        <button type="button" class="tab-btn ui-text" data-index="3">Quesadillas</button>
+        <button type="button" class="tab-btn ui-text" data-index="4">Bebidas</button>
+        <span class="tab-underline no-transition" id="tab-underline" aria-hidden="true"></span>
+      </nav>
+
+      <div class="account ui-reveal" id="ui-account">
+        <button type="button" class="ui-text" id="btn-menu">Menú</button>
+        <span class="account-sep ui-text" aria-hidden="true">|</span>
+        <button type="button" class="ui-text" id="btn-cart">Carrito (<span id="cart-count">0</span>)</button>
+      </div>
+    </header>
+
+    <button type="button" class="arrow-btn arrow-btn--prev ui-reveal" id="ui-prev" aria-label="Especialidad anterior">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M24 14H4 M12 6l-8 8 8 8" />
+      </svg>
+    </button>
+
+    <button type="button" class="order-now ui-text ui-reveal" id="ui-order">PEDIR AHORA</button>
+
+    <button type="button" class="arrow-btn arrow-btn--next ui-reveal" id="ui-next" aria-label="Siguiente especialidad">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 14h20 M16 6l8 8-8 8" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Frosted-glass Menu & Quick-Order Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-brand" id="drawer-title">El Asadero del CHAC</h2>
+        <p class="drawer-sub">Todo al carbón · Tacos · Quesadillas · Aguas Frescas</p>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Cerrar menú">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="drawer-body">
+      <div id="menu-list"></div>
+      <div class="order-confirm" id="order-confirm">
+        <div class="order-confirm-icon">✓</div>
+        <h3>¡Pedido listo para WhatsApp!</h3>
+        <p id="confirm-details">Tu orden se abrió en WhatsApp para enviarse directo al carbón.</p>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="wa-reopen-link" id="btn-wa-fallback">¿No se abrió? Toca aquí para abrir WhatsApp</a>
+        <button type="button" class="checkout-btn" id="btn-new-order">Hacer otro pedido</button>
+      </div>
+    </div>
+
+    <div class="drawer-footer" id="drawer-footer">
+      <div class="order-inputs">
+        <input type="text" class="order-input" id="customer-name" placeholder="Tu nombre (opcional)" maxlength="50">
+        <input type="text" class="order-input" id="order-notes" placeholder="Notas: sin repollo, salsa aparte, para llevar..." maxlength="120">
+      </div>
+      <div class="cart-summary-row">
+        <span>Total — El Asadero del CHAC</span>
+        <span class="cart-total-val" id="cart-total">$0 MXN</span>
+      </div>
+      <button type="button" class="checkout-btn checkout-btn--wa" id="btn-checkout" disabled>
+        Enviar pedido por WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Cambia este número por el WhatsApp real de cocina: 52 + 10 dígitos (sin espacios ni signos)
+      const WHATSAPP_NUMBER = '529983227517';
+
+      // Floor shadows shared across all slides: [cx, cy, w, h]
+      const FLOOR_SHADOWS = [
+        [345, 650, 170, 24],
+        [720, 708, 340, 32],
+        [1318, 638, 160, 22],
+        [1045, 760, 150, 22]
+      ];
+
+      // Parallax factors per layer (exact Blendy ratios)
+      const LAYER_FACTORS = {
+        word: 0.40,
+        shadow: 0.30,
+        hero: 0.15,
+        floaters: 0.55,
+        corners: 0.75
+      };
+
+      // Measured 16-point coverage curve for 970ms panel wipe
+      const COVER_T = [0, 0.031, 0.134, 0.206, 0.278, 0.34, 0.412, 0.485, 0.546, 0.583, 0.62, 0.69, 0.79, 0.85, 0.93, 1];
+      const COVER_C = [0, 0.006, 0.012, 0.023, 0.047, 0.07, 0.105, 0.158, 0.246, 0.55, 0.825, 0.9, 0.94, 0.956, 0.975, 1];
+
+      // =====================================================================
+      // Custom Vector SVG Library (Floating Garnishes & Dish Fallbacks)
+      // =====================================================================
+      const SVGS = {
+        lime: `<svg viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="60" r="52" fill="#3D9949"/>
+          <circle cx="60" cy="60" r="45" fill="#E8F7D4"/>
+          <circle cx="60" cy="60" r="40" fill="#7ED357"/>
+          <path d="M60 20 L60 100 M20 60 L100 60 M32 32 L88 88 M88 32 L32 88" stroke="#E8F7D4" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="7" fill="#E8F7D4"/>
+        </svg>`,
+
+        cabbage: `<svg viewBox="0 0 120 120" fill="none">
+          <path d="M22 72 C36 44 68 32 98 46 C86 64 56 80 22 72 Z" fill="#8CD46A"/>
+          <path d="M28 68 C46 52 72 44 92 50" stroke="#E4F7D2" stroke-width="5" stroke-linecap="round"/>
+          <path d="M36 90 C54 68 82 62 104 72 C90 88 62 98 36 90 Z" fill="#72BF52"/>
+          <path d="M42 86 C60 76 80 72 96 76" stroke="#D7F2BF" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+
+        charredTomato: `<svg viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="64" r="44" fill="#D93829"/>
+          <ellipse cx="44" cy="48" rx="14" ry="9" transform="rotate(-25 44 48)" fill="#F26B5B" opacity="0.7"/>
+          <ellipse cx="76" cy="76" rx="12" ry="8" transform="rotate(20 76 76)" fill="#4A1A14" opacity="0.65"/>
+          <ellipse cx="42" cy="80" rx="9" ry="6" fill="#3B1410" opacity="0.55"/>
+          <path d="M60 22 C54 14 44 18 48 26 C54 24 60 26 60 26 C60 26 66 24 72 26 C76 18 66 14 60 22 Z" fill="#3B8C40"/>
+        </svg>`,
+
+        ember: `<svg viewBox="0 0 120 120" fill="none">
+          <path d="M26 70 L46 30 L88 38 L96 76 L62 96 L30 84 Z" fill="#362A27"/>
+          <path d="M36 66 L50 40 L78 46 L82 70 L60 84 Z" fill="#E85A2A" opacity="0.85"/>
+          <path d="M48 62 L56 48 L70 54 L66 70 Z" fill="#FFC857"/>
+          <circle cx="28" cy="36" r="5" fill="#FF8C42"/>
+          <circle cx="94" cy="32" r="4" fill="#FFC857"/>
+        </svg>`,
+
+        chili: `<svg viewBox="0 0 120 120" fill="none">
+          <path d="M28 84 C44 94 78 82 92 42 C96 30 88 24 80 30 C68 56 46 68 24 72 C18 74 20 80 28 84 Z" fill="#D12C24"/>
+          <path d="M36 78 C52 82 74 70 84 44" stroke="#F05B4F" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+          <path d="M84 30 C88 20 96 16 102 18" stroke="#3B8C40" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="66" cy="64" rx="8" ry="4" transform="rotate(-35 66 64)" fill="#3A100C" opacity="0.6"/>
+        </svg>`,
+
+        cheese: `<svg viewBox="0 0 120 120" fill="none">
+          <path d="M22 48 L92 26 L102 74 L28 92 Z" fill="#F9C94E"/>
+          <path d="M22 48 L92 26 L96 42 L26 62 Z" fill="#FFE28A"/>
+          <circle cx="48" cy="68" r="8" fill="#E0A526" opacity="0.65"/>
+          <circle cx="76" cy="56" r="6" fill="#E0A526" opacity="0.65"/>
+          <circle cx="64" cy="76" r="5" fill="#E0A526" opacity="0.65"/>
+        </svg>`,
+
+        iceCube: `<svg viewBox="0 0 120 120" fill="none">
+          <rect x="22" y="22" width="76" height="76" rx="18" fill="#DDF7FA" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="4"/>
+          <path d="M36 38 L58 38 L36 60 Z" fill="#FFFFFF" opacity="0.85"/>
+          <rect x="64" y="64" width="18" height="18" rx="5" fill="#FFFFFF" opacity="0.45"/>
+        </svg>`,
+
+        cinnamon: `<svg viewBox="0 0 120 120" fill="none">
+          <rect x="18" y="42" width="84" height="34" rx="14" transform="rotate(-22 60 60)" fill="#8C4A27"/>
+          <rect x="22" y="46" width="76" height="10" rx="5" transform="rotate(-22 60 60)" fill="#AD6238"/>
+          <ellipse cx="94" cy="45" rx="7" ry="14" transform="rotate(-22 94 45)" fill="#5E2E14"/>
+          <ellipse cx="94" cy="45" rx="3" ry="7" transform="rotate(-22 94 45)" fill="#C97E50"/>
+        </svg>`,
+
+        heroPocChuc: `<svg viewBox="0 0 500 500" fill="none">
+          <ellipse cx="250" cy="290" rx="205" ry="118" fill="#E8C67B"/>
+          <ellipse cx="250" cy="285" rx="198" ry="110" fill="#F4D996"/>
+          <path d="M68 255 Q90 212 132 195 M365 194 Q412 214 432 258 M112 362 Q165 390 220 392" stroke="#3B2316" stroke-width="9" stroke-linecap="round" stroke-dasharray="10 14" opacity="0.72"/>
+          <ellipse cx="250" cy="286" rx="164" ry="84" fill="#47332E"/>
+          <rect x="135" y="242" width="54" height="44" rx="10" transform="rotate(-8 135 242)" fill="#9E5638"/>
+          <rect x="195" y="255" width="58" height="46" rx="10" transform="rotate(6 195 255)" fill="#8B482D"/>
+          <rect x="262" y="248" width="56" height="46" rx="10" transform="rotate(-5 262 248)" fill="#A85E3E"/>
+          <rect x="322" y="240" width="52" height="44" rx="10" transform="rotate(10 322 240)" fill="#8F4A2E"/>
+          <path d="M150 245 L215 215 M195 238 L275 210 M240 248 L330 222 M175 265 L260 238" stroke="#A6E07B" stroke-width="12" stroke-linecap="round"/>
+          <path d="M185 238 Q250 192 318 228 Q290 264 220 264 Z" fill="#C93224"/>
+          <circle cx="242" cy="224" r="7" fill="#3D140E" opacity="0.6"/>
+          <circle cx="274" cy="236" r="6" fill="#3D140E" opacity="0.6"/>
+        </svg>`,
+
+        heroCampechana: `<svg viewBox="0 0 500 500" fill="none">
+          <ellipse cx="250" cy="290" rx="205" ry="118" fill="#E8C67B"/>
+          <ellipse cx="250" cy="285" rx="198" ry="110" fill="#F4D996"/>
+          <path d="M68 255 Q90 212 132 195 M365 194 Q412 214 432 258 M112 362 Q165 390 220 392" stroke="#3B2316" stroke-width="9" stroke-linecap="round" stroke-dasharray="10 14" opacity="0.72"/>
+          <ellipse cx="250" cy="286" rx="168" ry="86" fill="#47332E"/>
+          <rect x="140" y="248" width="50" height="42" rx="10" fill="#9E5638"/>
+          <rect x="262" y="256" width="52" height="42" rx="10" fill="#8C482C"/>
+          <circle cx="212" cy="252" r="26" fill="#D9231A"/>
+          <circle cx="322" cy="248" r="24" fill="#E02B22"/>
+          <circle cx="176" cy="292" r="22" fill="#D9231A"/>
+          <circle cx="282" cy="224" r="20" fill="#E02B22"/>
+          <path d="M165 232 L240 208 M210 242 L310 216 M185 260 L285 235" stroke="#A6E07B" stroke-width="12" stroke-linecap="round"/>
+        </svg>`,
+
+        heroTokio: `<svg viewBox="0 0 500 500" fill="none">
+          <ellipse cx="250" cy="294" rx="206" ry="118" fill="#E8C67B"/>
+          <ellipse cx="250" cy="286" rx="198" ry="110" fill="#F4D996"/>
+          <ellipse cx="250" cy="286" rx="166" ry="86" fill="#47332E"/>
+          <rect x="128" y="252" width="52" height="42" rx="10" fill="#9E5638"/>
+          <circle cx="204" cy="254" r="28" fill="#D9231A"/>
+          <circle cx="288" cy="246" r="28" fill="#E02B22"/>
+          <ellipse cx="336" cy="272" rx="32" ry="22" fill="#B54D32"/>
+          <path d="M322 262 L348 282 M334 256 L354 274" stroke="#4A1A0D" stroke-width="4" stroke-linecap="round"/>
+          <path d="M160 226 L250 202 M205 238 L320 212" stroke="#A6E07B" stroke-width="12" stroke-linecap="round"/>
+          <path d="M195 224 Q250 182 308 216 Q276 254 218 250 Z" fill="#59431E"/>
+          <circle cx="248" cy="212" r="7" fill="#1F160A"/>
+          <circle cx="272" cy="224" r="6" fill="#C93224"/>
+        </svg>`,
+
+        heroQuesadilla: `<svg viewBox="0 0 500 500" fill="none">
+          <path d="M98 312 Q180 356 268 332 T418 265 L395 235 L110 278 Z" fill="#F7E5A1"/>
+          <path d="M135 316 Q205 344 278 320 T398 268" stroke="#FFF6CC" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <path d="M74 298 C122 182 238 124 358 148 C406 160 426 208 416 256 C318 308 192 332 74 298 Z" fill="#F7EFE0"/>
+          <path d="M88 292 C134 192 242 140 352 162 C394 172 412 212 404 252 C312 298 196 320 88 292 Z" fill="#FCF7EC"/>
+          <ellipse cx="222" cy="218" rx="22" ry="11" transform="rotate(-18 222 218)" fill="#5C3A21" opacity="0.65"/>
+          <ellipse cx="294" cy="198" rx="18" ry="9" transform="rotate(12 294 198)" fill="#7A4E2D" opacity="0.55"/>
+          <ellipse cx="348" cy="224" rx="14" ry="8" transform="rotate(-8 348 224)" fill="#5C3A21" opacity="0.6"/>
+          <ellipse cx="164" cy="258" rx="16" ry="8" transform="rotate(-24 164 258)" fill="#7A4E2D" opacity="0.5"/>
+        </svg>`,
+
+        heroBebidas: `<svg viewBox="0 0 500 500" fill="none">
+          <g transform="translate(-52, 10)">
+            <path d="M150 140 L272 140 L258 378 C256 392 244 402 230 402 L192 402 C178 402 166 392 164 378 Z" fill="#FAF2E4" stroke="#FFFFFF" stroke-width="5"/>
+            <path d="M158 168 L264 168 L252 372 C250 382 242 390 230 390 L192 390 C180 390 172 382 170 372 Z" fill="#EFE0C6"/>
+            <rect x="234" y="102" width="16" height="68" rx="6" transform="rotate(18 234 102)" fill="#8C4A27"/>
+          </g>
+          <g transform="translate(86, 6)">
+            <path d="M214 96 L246 96 L252 164 C272 192 278 226 274 268 L278 368 C278 386 264 400 246 400 L214 400 C196 400 182 386 182 368 L186 268 C182 226 188 192 208 164 Z" fill="#2B120C" stroke="#FFFFFF" stroke-width="4"/>
+            <rect x="210" y="88" width="40" height="12" rx="4" fill="#C9A25B"/>
+            <rect x="188" y="218" width="84" height="44" rx="6" fill="#C92424"/>
+          </g>
+        </svg>`
+      };
+
+      // =====================================================================
+      // Five Menu Slides for El Asadero del CHAC (with img/*.png + SVG fallback)
+      // =====================================================================
+      const SLIDES = [
+        {
+          name: 'Poc Chuc',
+          color: '#D4A59A',
+          imgSrc: 'img/poc-chuc.png',
+          heroSvg: SVGS.heroPocChuc,
+          heroBox: [430, 215, 580, 480],
+          pieces: [
+            ['cabbage',       372, 165, 120,   0, false, 'floaters'],
+            ['ember',         960, 224, 114,  14, false, 'floaters'],
+            ['charredTomato', 290, 472, 134,  -8, false, 'floaters'],
+            ['lime',         1240, 448, 128,  18, false, 'floaters'],
+            ['cabbage',       965, 586, 116,  28, true,  'floaters'],
+            ['charredTomato', -15, 580, 250,   0, false, 'corners'],
+            ['lime',         1278,  35, 205,  15, false, 'corners']
+          ]
+        },
+        {
+          name: 'Campechana',
+          color: '#E8998D',
+          imgSrc: 'img/campechana.png',
+          heroSvg: SVGS.heroCampechana,
+          heroBox: [430, 215, 580, 480],
+          pieces: [
+            ['chili',         372, 162, 132, -24, false, 'floaters'],
+            ['cabbage',       960, 225, 128,  12, false, 'floaters'],
+            ['lime',          296, 466, 136,   0, false, 'floaters'],
+            ['ember',        1225, 456, 124, -18, false, 'floaters'],
+            ['chili',         954, 594, 128,  18, true,  'floaters'],
+            ['lime',          -12, 575, 255,   0, false, 'corners'],
+            ['chili',        1280,  32, 200, -12, false, 'corners']
+          ]
+        },
+        {
+          name: 'Tokio',
+          color: '#C7A892',
+          imgSrc: 'img/tokio.png',
+          heroSvg: SVGS.heroTokio,
+          heroBox: [430, 215, 580, 480],
+          pieces: [
+            ['ember',         380, 152, 122, -12, false, 'floaters'],
+            ['chili',         966, 220, 134,  14, true,  'floaters'],
+            ['cabbage',       294, 476, 130,  16, false, 'floaters'],
+            ['charredTomato',1242, 456, 136,  22, false, 'floaters'],
+            ['lime',          956, 582, 128, -14, false, 'floaters'],
+            ['ember',          -8, 580, 240,   0, false, 'corners'],
+            ['chili',        1278,  30, 198,  10, false, 'corners']
+          ]
+        },
+        {
+          name: 'Quesadillas',
+          color: '#EED492',
+          imgSrc: 'img/quesadilla.png',
+          heroSvg: SVGS.heroQuesadilla,
+          heroBox: [440, 225, 560, 460],
+          pieces: [
+            ['cheese',        374, 148, 130,  -8, false, 'floaters'],
+            ['ember',         955, 222, 118,  20, false, 'floaters'],
+            ['chili',         290, 458, 138, -14, false, 'floaters'],
+            ['lime',         1246, 438, 128,  16, false, 'floaters'],
+            ['cheese',        962, 566, 140, -16, true,  'floaters'],
+            ['chili',         -10, 560, 248,   0, false, 'corners'],
+            ['cheese',       1282,  34, 202,  20, false, 'corners']
+          ]
+        },
+        {
+          name: 'Bebidas',
+          color: '#9AC5B8',
+          imgSrc: 'img/bebidas.png',
+          heroSvg: SVGS.heroBebidas,
+          heroBox: [480, 145, 480, 560],
+          pieces: [
+            ['iceCube',       378, 165, 118, -12, false, 'floaters'],
+            ['cinnamon',      965, 222, 128,  18, false, 'floaters'],
+            ['lime',          292, 468, 134,  -6, false, 'floaters'],
+            ['iceCube',      1235, 448, 122,  22, false, 'floaters'],
+            ['cinnamon',      958, 588, 124, -15, true,  'floaters'],
+            ['iceCube',       -10, 575, 245,  10, false, 'corners'],
+            ['lime',         1282,  32, 200, -18, false, 'corners']
+          ]
+        }
+      ];
+
+      // =====================================================================
+      // Interactive Menu & Quick-Order Catalog
+      // =====================================================================
+      const MENU_CATEGORIES = [
+        {
+          title: 'Tacos al Carbón',
+          items: [
+            {
+              id: 'taco-poc-chuc',
+              name: 'Taco de Poc Chuc',
+              desc: 'Cerdo marinado al carbón, frijol negro, repollo y salsa chiltomate.',
+              price: 35
+            },
+            {
+              id: 'taco-campechana',
+              name: 'Taco Campechana',
+              desc: 'Poc chuc al carbón con longaniza yucateca asada, frijol negro y repollo.',
+              price: 40
+            },
+            {
+              id: 'taco-tokio',
+              name: 'Taco Tokio (Especial)',
+              desc: 'La trilogía al carbón: poc chuc, longaniza y chorizo argentino con salsa tatemada.',
+              price: 48
+            }
+          ]
+        },
+        {
+          title: 'Quesadillas de Harina al Carbón',
+          items: [
+            {
+              id: 'quesa-sencilla',
+              name: 'Quesadilla de Harina',
+              desc: 'Tortilla de harina dorada directo a las brasas con queso fundido.',
+              price: 38
+            },
+            {
+              id: 'quesa-poc-chuc',
+              name: 'Quesadilla con Poc Chuc',
+              desc: 'Tortilla de harina al carbón, queso fundido y poc chuc picado.',
+              price: 55
+            },
+            {
+              id: 'quesa-tokio',
+              name: 'Quesadilla Tokio',
+              desc: 'Tortilla de harina al carbón, queso fundido, poc chuc, longaniza y chorizo argentino.',
+              price: 68
+            }
+          ]
+        },
+        {
+          title: 'Aguas Frescas y Refrescos',
+          items: [
+            {
+              id: 'agua-horchata',
+              name: 'Agua Fresca de Horchata',
+              desc: 'Vaso grande bien frío con canela natural.',
+              price: 32
+            },
+            {
+              id: 'agua-jamaica',
+              name: 'Agua Fresca de Jamaica',
+              desc: 'Infusión natural de flor de jamaica con hielo.',
+              price: 32
+            },
+            {
+              id: 'refresco-vidrio',
+              name: 'Refresco de Vidrio',
+              desc: 'Coca-Cola o sabores de temporada bien fríos.',
+              price: 28
+            }
+          ]
+        }
+      ];
+
+      // =====================================================================
+      // State & DOM References
+      // =====================================================================
+      const stage = document.getElementById('stage');
+      const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+      const underline = document.getElementById('tab-underline');
+      const btnPrev = document.getElementById('ui-prev');
+      const btnNext = document.getElementById('ui-next');
+      const btnOrder = document.getElementById('ui-order');
+      const btnMenu = document.getElementById('btn-menu');
+      const btnCart = document.getElementById('btn-cart');
+      const cartCountEl = document.getElementById('cart-count');
+
+      const drawer = document.getElementById('drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const drawerClose = document.getElementById('drawer-close');
+      const menuListEl = document.getElementById('menu-list');
+      const cartTotalEl = document.getElementById('cart-total');
+      const btnCheckout = document.getElementById('btn-checkout');
+      const orderConfirmEl = document.getElementById('order-confirm');
+      const confirmDetailsEl = document.getElementById('confirm-details');
+      const btnNewOrder = document.getElementById('btn-new-order');
+      const drawerFooterEl = document.getElementById('drawer-footer');
+      const customerNameInput = document.getElementById('customer-name');
+      const orderNotesInput = document.getElementById('order-notes');
+      const btnWaFallback = document.getElementById('btn-wa-fallback');
+
+      const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = reduceMotionQuery.matches;
+      reduceMotionQuery.addEventListener('change', (e) => {
+        prefersReducedMotion = e.matches;
+      });
+
+      let currentIndex = 0;
+      let isTransitioning = false;
+      let lastInteractionTime = 0;
+      let autoplayTimer = null;
+      let unitPx = 1;
+      let isMobile = false;
+      let revealFinished = false;
+      let isDrawerOpen = false;
+
+      const slideRefs = [];
+      const cart = {};
+
+      // Offscreen canvas for measuring Poppins 700 ink width
+      const measureCanvas = document.createElement('canvas');
+      const measureCtx = measureCanvas.getContext('2d');
+
+      /**
+       * Automatically removes solid white outer backgrounds via border flood-fill
+       * (preserving interior whites like horchata & flour tortillas) and auto-crops
+       * excess empty margins so every dish floats cleanly over the giant text.
+       */
+      function cleanWhiteBgAndCrop(imgEl) {
+        if (imgEl.dataset.cleaned === '1' || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+        imgEl.dataset.cleaned = '1';
+
+        try {
+          const w = imgEl.naturalWidth;
+          const h = imgEl.naturalHeight;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(imgEl, 0, 0);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+
+          const isNearWhite = (idx) => {
+            const a = data[idx + 3];
+            if (a < 20) return true;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            const max = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            const min = r < g ? (r < b ? r : b) : (g < b ? g : b);
+            return r > 228 && g > 228 && b > 228 && (max - min) < 26;
+          };
+
+          const hasOpaqueWhiteCorners =
+            (data[3] > 200 && isNearWhite(0)) ||
+            (data[(w - 1) * 4 + 3] > 200 && isNearWhite((w - 1) * 4));
+
+          if (hasOpaqueWhiteCorners) {
+            const visited = new Uint8Array(w * h);
+            const queue = new Int32Array(w * h);
+            let head = 0, tail = 0;
+
+            const enqueue = (x, y) => {
+              const p = y * w + x;
+              if (visited[p]) return;
+              if (isNearWhite(p * 4)) {
+                visited[p] = 1;
+                queue[tail++] = p;
+              }
+            };
+
+            for (let x = 0; x < w; x++) {
+              enqueue(x, 0);
+              enqueue(x, h - 1);
+            }
+            for (let y = 0; y < h; y++) {
+              enqueue(0, y);
+              enqueue(w - 1, y);
+            }
+
+            while (head < tail) {
+              const p = queue[head++];
+              data[p * 4 + 3] = 0;
+              const x = p % w;
+              const y = (p - x) / w;
+              if (x > 0) enqueue(x - 1, y);
+              if (x < w - 1) enqueue(x + 1, y);
+              if (y > 0) enqueue(x, y - 1);
+              if (y < h - 1) enqueue(x, y + 1);
+            }
+
+            // Soften 1px anti-aliased edge pixels touching the cleared background
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const p = y * w + x;
+                if (visited[p]) continue;
+                if (visited[p - 1] || visited[p + 1] || visited[p - w] || visited[p + w]) {
+                  const idx = p * 4;
+                  const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                  const lum = (r + g + b) / 3;
+                  const max = Math.max(r, g, b);
+                  const min = Math.min(r, g, b);
+                  if (lum > 195 && (max - min) < 38) {
+                    data[idx + 3] = Math.max(0, Math.min(255, Math.round((255 - lum) * 3.8)));
+                  }
+                }
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+
+          // Compute tight bounding box of non-transparent pixels
+          let minX = w, minY = h, maxX = 0, maxY = 0;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (data[(y * w + x) * 4 + 3] > 18) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          if (maxX > minX && maxY > minY) {
+            const pad = 4;
+            const cropW = maxX - minX + 1;
+            const cropH = maxY - minY + 1;
+            const out = document.createElement('canvas');
+            out.width = cropW + pad * 2;
+            out.height = cropH + pad * 2;
+            const outCtx = out.getContext('2d');
+            outCtx.drawImage(canvas, minX, minY, cropW, cropH, pad, pad, cropW, cropH);
+            imgEl.src = out.toDataURL('image/png');
+          }
+        } catch (err) {
+          // Silently skip if opened via file:// without a local server
+        }
+      }
+
+      /**
+       * Build all five slide sections and their five parallax layers
+       */
+      function buildSlides() {
+        SLIDES.forEach((slide, idx) => {
+          const section = document.createElement('section');
+          section.className = 'slide' + (idx === 0 ? ' is-active' : '');
+          section.style.backgroundColor = slide.color;
+          section.setAttribute('aria-hidden', idx === 0 ? 'false' : 'true');
+
+          const frame = document.createElement('div');
+          frame.className = 'frame';
+
+          const layers = {
+            word: document.createElement('div'),
+            shadow: document.createElement('div'),
+            hero: document.createElement('div'),
+            floaters: document.createElement('div'),
+            corners: document.createElement('div')
+          };
+
+          layers.word.className = 'layer layer--word';
+          layers.shadow.className = 'layer layer--shadow';
+          layers.hero.className = 'layer layer--hero';
+          layers.floaters.className = 'layer layer--floaters';
+          layers.corners.className = 'layer layer--corners';
+
+          // 1. Word layer
+          const wordEl = document.createElement('h1');
+          wordEl.className = 'flavour-word';
+          wordEl.textContent = slide.name;
+          layers.word.appendChild(wordEl);
+
+          // 2. Floor shadows layer
+          FLOOR_SHADOWS.forEach(([cx, cy, w, h]) => {
+            const sh = document.createElement('div');
+            sh.className = 'floor-shadow';
+            sh.style.left = `calc(${cx - w / 2} * var(--u))`;
+            sh.style.top = `calc(${cy - h / 2} * var(--u))`;
+            sh.style.width = `calc(${w} * var(--u))`;
+            sh.style.height = `calc(${h} * var(--u))`;
+            layers.shadow.appendChild(sh);
+          });
+
+          // 3. Centered hero dish layer (loads img/*.png with automatic white-bg removal & SVG fallback)
+          const [hx, hy, hw, hh] = slide.heroBox;
+          const heroEl = document.createElement('div');
+          heroEl.className = 'hero-dish';
+          heroEl.style.left = `calc(${hx} * var(--u))`;
+          heroEl.style.top = `calc(${hy} * var(--u))`;
+          heroEl.style.width = `calc(${hw} * var(--u))`;
+          heroEl.style.height = `calc(${hh} * var(--u))`;
+
+          const imgEl = document.createElement('img');
+          imgEl.src = slide.imgSrc;
+          imgEl.alt = `${slide.name} — El Asadero del CHAC`;
+          imgEl.draggable = false;
+
+          const fallbackEl = document.createElement('div');
+          fallbackEl.className = 'hero-fallback';
+          fallbackEl.innerHTML = slide.heroSvg;
+
+          imgEl.onload = () => cleanWhiteBgAndCrop(imgEl);
+          imgEl.onerror = () => {
+            imgEl.style.display = 'none';
+            fallbackEl.classList.add('is-visible');
+          };
+
+          heroEl.appendChild(imgEl);
+          heroEl.appendChild(fallbackEl);
+          layers.hero.appendChild(heroEl);
+
+          // 4 & 5. Floating garnishes & blurred corner pieces
+          slide.pieces.forEach(([svgKey, x, y, w, rot, mirror, layerName]) => {
+            const outer = document.createElement('div');
+            outer.className = 'piece-outer' + (mirror ? ' is-mirrored' : '');
+            outer.style.left = `calc(${x} * var(--u))`;
+            outer.style.top = `calc(${y} * var(--u))`;
+            outer.style.width = `calc(${w} * var(--u))`;
+            outer.style.height = `calc(${w} * var(--u))`;
+
+            const inner = document.createElement('div');
+            inner.className = 'piece-inner';
+            inner.style.setProperty('--rot', `${rot}deg`);
+            const dur = (3.2 + Math.random() * 1.8).toFixed(2);
+            const delay = (-Math.random() * 4).toFixed(2);
+            inner.style.animationDuration = `${dur}s`;
+            inner.style.animationDelay = `${delay}s`;
+            inner.innerHTML = SVGS[svgKey] || '';
+
+            outer.appendChild(inner);
+            layers[layerName].appendChild(outer);
+          });
+
+          frame.appendChild(layers.word);
+          frame.appendChild(layers.shadow);
+          frame.appendChild(layers.hero);
+          frame.appendChild(layers.floaters);
+          frame.appendChild(layers.corners);
+
+          section.appendChild(frame);
+          stage.appendChild(section);
+
+          slideRefs.push({ section, frame, layers, wordEl, data: slide });
+        });
+      }
+
+      /**
+       * Measure ink width of a word in 700-weight Poppins at 100px
+       */
+      function measureInkWidth(word, letterSpacingEm) {
+        measureCtx.font = '700 100px "Poppins", system-ui, sans-serif';
+        if ('letterSpacing' in measureCtx) {
+          measureCtx.letterSpacing = `${letterSpacingEm * 100}px`;
+        }
+        const m = measureCtx.measureText(word);
+        let width = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0);
+        if (!width || width <= 0) {
+          width = m.width;
+        }
+        if (!('letterSpacing' in measureCtx) && word.length > 1) {
+          width += (word.length - 1) * letterSpacingEm * 100;
+        }
+        return width;
+      }
+
+      /**
+       * Size and vertically align each giant word on the shared cap line (y = 403.5)
+       */
+      function layoutWords() {
+        const vw = window.innerWidth;
+        const visibleFrameWidth = isMobile
+          ? Math.min(1440, vw / unitPx) * 0.92
+          : 1330;
+        const targetMaxWidth = isMobile ? visibleFrameWidth : 1400;
+
+        slideRefs.forEach(({ wordEl, data }) => {
+          const defaultSize = 445;
+          const inkAt100Default = measureInkWidth(data.name, 0.005);
+          const inkAtDefault = inkAt100Default * (defaultSize / 100);
+
+          let fontSize = defaultSize;
+          let tracking = 0.005;
+
+          if (inkAtDefault > visibleFrameWidth) {
+            tracking = -0.035;
+            const inkAt100Tight = measureInkWidth(data.name, tracking);
+            fontSize = Math.min(defaultSize, (targetMaxWidth / inkAt100Tight) * 100);
+          }
+
+          const baseline = 403.5 + (0.698 * fontSize) / 2;
+          const top = baseline - 0.85 * fontSize;
+
+          wordEl.style.fontSize = `calc(${fontSize.toFixed(2)} * var(--u))`;
+          wordEl.style.letterSpacing = `${tracking}em`;
+          wordEl.style.top = `calc(${top.toFixed(2)} * var(--u))`;
+        });
+      }
+
+      /**
+       * Compute responsive design unit --u and mobile class
+       */
+      function applyScale() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        isMobile = vw <= 820 || vh > vw;
+
+        document.documentElement.classList.toggle('is-mobile', isMobile);
+
+        if (isMobile) {
+          unitPx = Math.min(vw / 640, (vh - 200) / 620);
+          unitPx = Math.max(0.2, unitPx);
+          document.documentElement.style.setProperty('--fy', '8px');
+        } else {
+          unitPx = Math.min(vw / 1440, vh / 900);
+          document.documentElement.style.setProperty('--fy', '0px');
+        }
+
+        document.documentElement.style.setProperty('--u', `${unitPx}px`);
+        layoutWords();
+        updateUnderline(false);
+      }
+
+      /**
+       * Position the active tab underline
+       */
+      function updateUnderline(animate = true) {
+        const activeTab = tabs[currentIndex];
+        if (!activeTab) return;
+
+        if (!animate || prefersReducedMotion) {
+          underline.classList.add('no-transition');
+        } else {
+          underline.classList.remove('no-transition');
+        }
+
+        underline.style.width = `${activeTab.offsetWidth}px`;
+        underline.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+
+        if (!animate && !prefersReducedMotion) {
+          void underline.offsetWidth;
+          underline.classList.remove('no-transition');
+        }
+      }
+
+      /**
+       * Smoothstep coverage curve for the 970ms panel wipe
+       */
+      function cover(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        for (let i = 0; i < COVER_T.length - 1; i++) {
+          const t0 = COVER_T[i];
+          const t1 = COVER_T[i + 1];
+          if (t >= t0 && t <= t1) {
+            const k = (t - t0) / (t1 - t0);
+            const s = k * k * (3 - 2 * k);
+            return COVER_C[i] + (COVER_C[i + 1] - COVER_C[i]) * s;
+          }
+        }
+        return 1;
+      }
+
+      function easeOutQuad(x) {
+        return 1 - (1 - x) * (1 - x);
+      }
+
+      /**
+       * Transition between slides with 970ms measured panel wipe & parallax
+       */
+      function goToSlide(targetIndex, explicitDir = null) {
+        const total = SLIDES.length;
+        const nextIndex = ((targetIndex % total) + total) % total;
+        if (nextIndex === currentIndex || isTransitioning) return;
+
+        const dir = explicitDir !== null
+          ? explicitDir
+          : (nextIndex > currentIndex ? 1 : -1);
+
+        const slideA = slideRefs[currentIndex];
+        const slideB = slideRefs[nextIndex];
+
+        // Update active tab state & underline immediately
+        tabs.forEach((btn, idx) => {
+          btn.setAttribute('aria-current', idx === nextIndex ? 'true' : 'false');
+        });
+        currentIndex = nextIndex;
+        updateUnderline(true);
+        document.body.style.backgroundColor = slideB.data.color;
+
+        // Instant swap for reduced motion
+        if (prefersReducedMotion) {
+          slideA.section.classList.remove('is-active', 'is-incoming');
+          slideA.section.setAttribute('aria-hidden', 'true');
+          slideB.section.classList.add('is-active');
+          slideB.section.setAttribute('aria-hidden', 'false');
+          return;
+        }
+
+        isTransitioning = true;
+        slideB.section.classList.add('is-incoming');
+        slideB.section.setAttribute('aria-hidden', 'false');
+
+        const frameWidth = 1440 * unitPx;
+        const duration = 970;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const t = (now - startTime) / duration;
+          const clampedT = Math.min(1, Math.max(0, t));
+          const c = cover(clampedT);
+
+          // 1. Clip slide A from right-to-left (forward) or left-to-right (backward)
+          if (dir === 1) {
+            slideA.section.style.clipPath = `inset(0 ${(c * 100).toFixed(3)}% 0 0)`;
+          } else {
+            slideA.section.style.clipPath = `inset(0 0 0 ${(c * 100).toFixed(3)}%)`;
+          }
+
+          // 2. Slide A layers drift away
+          const driftA = -dir * c * 0.14 * frameWidth;
+          Object.values(slideA.layers).forEach((layer) => {
+            layer.style.transform = `translate3d(${driftA.toFixed(2)}px, 0, 0)`;
+          });
+
+          // 3. Slide B layers arrive with parallax
+          const rawK = (t - 0.5) / 0.42;
+          const kNorm = Math.min(1, Math.max(0, rawK));
+          const k = easeOutQuad(kNorm);
+
+          Object.entries(slideB.layers).forEach(([key, layer]) => {
+            const offset = dir * (1 - k) * LAYER_FACTORS[key] * frameWidth;
+            layer.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
+          });
+
+          if (clampedT < 1 || kNorm < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            // Finish & clean up inline transforms/clips
+            slideA.section.classList.remove('is-active', 'is-incoming');
+            slideA.section.setAttribute('aria-hidden', 'true');
+            slideA.section.style.clipPath = '';
+            Object.values(slideA.layers).forEach((l) => { l.style.transform = ''; });
+
+            slideB.section.classList.remove('is-incoming');
+            slideB.section.classList.add('is-active');
+            Object.values(slideB.layers).forEach((l) => { l.style.transform = ''; });
+
+            isTransitioning = false;
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      /**
+       * Staggered opening sequence once fonts are ready
+       */
+      function runOpeningSequence() {
+        if (revealFinished) return;
+        revealFinished = true;
+
+        const uiTargets = [
+          { el: document.getElementById('ui-logo'),    delay: 250 },
+          { el: document.getElementById('ui-tabs'),    delay: 330 },
+          { el: document.getElementById('ui-account'), delay: 410 },
+          { el: btnPrev,                               delay: 490 },
+          { el: btnOrder,                              delay: 570 },
+          { el: btnNext,                               delay: 650 }
+        ];
+
+        if (prefersReducedMotion) {
+          uiTargets.forEach(({ el }) => el && el.classList.add('is-revealed'));
+          return;
+        }
+
+        // Slide 0 parallax entrance
+        const firstSlide = slideRefs[0];
+        const frameWidth = 1440 * unitPx;
+
+        Object.entries(firstSlide.layers).forEach(([key, layer]) => {
+          const startX = LAYER_FACTORS[key] * frameWidth;
+          layer.style.transition = 'none';
+          layer.style.transform = `translate3d(${startX.toFixed(2)}px, 0, 0)`;
+        });
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            Object.values(firstSlide.layers).forEach((layer) => {
+              layer.style.transition = 'transform 900ms cubic-bezier(0.22, 0.8, 0.3, 1)';
+              layer.style.transform = 'translate3d(0, 0, 0)';
+            });
+
+            setTimeout(() => {
+              Object.values(firstSlide.layers).forEach((layer) => {
+                layer.style.transition = '';
+                layer.style.transform = '';
+              });
+            }, 950);
+          });
+        });
+
+        uiTargets.forEach(({ el, delay }) => {
+          if (!el) return;
+          setTimeout(() => {
+            el.classList.add('is-revealed');
+          }, delay);
+        });
+      }
+
+      /**
+       * Record user interaction to pause autoplay for 6 seconds
+       */
+      function registerInteraction() {
+        lastInteractionTime = Date.now();
+      }
+
+      function startAutoplay() {
+        if (autoplayTimer) clearInterval(autoplayTimer);
+        autoplayTimer = setInterval(() => {
+          if (document.hidden || isTransitioning || isDrawerOpen) return;
+          if (Date.now() - lastInteractionTime < 6000) return;
+          goToSlide(currentIndex + 1, 1);
+        }, 2600);
+      }
+
+      // =====================================================================
+      // Interactive Menu & Cart Drawer Logic
+      // =====================================================================
+      function renderMenu() {
+        menuListEl.innerHTML = '';
+
+        MENU_CATEGORIES.forEach((cat) => {
+          const catEl = document.createElement('div');
+          catEl.className = 'menu-category';
+
+          const titleEl = document.createElement('h3');
+          titleEl.className = 'menu-category-title';
+          titleEl.textContent = cat.title;
+          catEl.appendChild(titleEl);
+
+          cat.items.forEach((item) => {
+            const qty = cart[item.id] || 0;
+            const row = document.createElement('div');
+            row.className = 'menu-item';
+            row.innerHTML = `
+              <div class="menu-item-info">
+                <p class="menu-item-name">${item.name}</p>
+                <p class="menu-item-desc">${item.desc}</p>
+                <span class="menu-item-price">$${item.price} MXN</span>
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" data-id="${item.id}" data-delta="-1" aria-label="Quitar ${item.name}">−</button>
+                <span class="qty-val" id="qty-${item.id}">${qty}</span>
+                <button type="button" class="qty-btn" data-id="${item.id}" data-delta="1" aria-label="Agregar ${item.name}">+</button>
+              </div>
+            `;
+            catEl.appendChild(row);
+          });
+
+          menuListEl.appendChild(catEl);
+        });
+
+        updateCartSummary();
+      }
+
+      function updateCartSummary() {
+        let totalItems = 0;
+        let totalPrice = 0;
+
+        MENU_CATEGORIES.forEach((cat) => {
+          cat.items.forEach((item) => {
+            const q = cart[item.id] || 0;
+            totalItems += q;
+            totalPrice += q * item.price;
+            const qtySpan = document.getElementById(`qty-${item.id}`);
+            if (qtySpan) qtySpan.textContent = q;
+          });
+        });
+
+        cartCountEl.textContent = totalItems;
+        cartTotalEl.textContent = `$${totalPrice} MXN`;
+        btnCheckout.disabled = totalItems === 0;
+      }
+
+      function openDrawer() {
+        registerInteraction();
+        isDrawerOpen = true;
+        orderConfirmEl.classList.remove('is-visible');
+        menuListEl.style.display = 'block';
+        drawerFooterEl.style.display = 'block';
+        drawerBackdrop.classList.add('is-open');
+        drawer.classList.add('is-open');
+        drawerBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        registerInteraction();
+        isDrawerOpen = false;
+        drawerBackdrop.classList.remove('is-open');
+        drawer.classList.remove('is-open');
+        drawerBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      menuListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.qty-btn');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const delta = parseInt(btn.dataset.delta, 10);
+        const nextQty = Math.max(0, (cart[id] || 0) + delta);
+        cart[id] = nextQty;
+        updateCartSummary();
+      });
+
+      btnCheckout.addEventListener('click', () => {
+        const waLines = [];
+        const summaryParts = [];
+        let total = 0;
+
+        MENU_CATEGORIES.forEach((cat) => {
+          cat.items.forEach((item) => {
+            const q = cart[item.id] || 0;
+            if (q > 0) {
+              const subtotal = q * item.price;
+              waLines.push(`• ${q}× ${item.name} ($${subtotal} MXN)`);
+              summaryParts.push(`${q}× ${item.name}`);
+              total += subtotal;
+            }
+          });
+        });
+
+        if (waLines.length === 0) return;
+
+        const customerName = customerNameInput.value.trim();
+        const orderNotes = orderNotesInput.value.trim();
+
+        const messageParts = [
+          '🔥 *NUEVO PEDIDO — El Asadero del CHAC* 🔥',
+          ''
+        ];
+
+        if (customerName) {
+          messageParts.push(`👤 *Cliente:* ${customerName}`);
+        }
+
+        messageParts.push('📋 *Orden:*');
+        messageParts.push(...waLines);
+
+        if (orderNotes) {
+          messageParts.push('');
+          messageParts.push(`📝 *Notas:* ${orderNotes}`);
+        }
+
+        messageParts.push('');
+        messageParts.push(`💰 *Total estimado:* $${total} MXN`);
+
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageParts.join('\n'))}`;
+
+        // Abre WhatsApp con el pedido ya redactado
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+        btnWaFallback.href = waUrl;
+        confirmDetailsEl.textContent = `Resumen listo para cocina (${summaryParts.join(', ')}) por $${total} MXN. Solo presiona "Enviar" en WhatsApp.`;
+        menuListEl.style.display = 'none';
+        drawerFooterEl.style.display = 'none';
+        orderConfirmEl.classList.add('is-visible');
+
+        Object.keys(cart).forEach((k) => { cart[k] = 0; });
+        customerNameInput.value = '';
+        orderNotesInput.value = '';
+        updateCartSummary();
+      });
+
+      btnNewOrder.addEventListener('click', () => {
+        orderConfirmEl.classList.remove('is-visible');
+        menuListEl.style.display = 'block';
+        drawerFooterEl.style.display = 'block';
+      });
+
+      // =====================================================================
+      // Event Listeners (Tabs, Arrows, Keyboard, Swipe, Resize)
+      // =====================================================================
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          registerInteraction();
+          const idx = parseInt(btn.dataset.index, 10);
+          goToSlide(idx);
+        });
+      });
+
+      btnPrev.addEventListener('click', () => {
+        registerInteraction();
+        goToSlide(currentIndex - 1, -1);
+      });
+
+      btnNext.addEventListener('click', () => {
+        registerInteraction();
+        goToSlide(currentIndex + 1, 1);
+      });
+
+      btnOrder.addEventListener('click', openDrawer);
+      btnMenu.addEventListener('click', openDrawer);
+      btnCart.addEventListener('click', openDrawer);
+      drawerClose.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isDrawerOpen) {
+          closeDrawer();
+          return;
+        }
+        if (isDrawerOpen) return;
+
+        if (e.key === 'ArrowRight') {
+          registerInteraction();
+          goToSlide(currentIndex + 1, 1);
+        } else if (e.key === 'ArrowLeft') {
+          registerInteraction();
+          goToSlide(currentIndex - 1, -1);
+        }
+      });
+
+      // Pointer swipe / drag over the stage
+      let pointerDown = false;
+      let startX = 0;
+      let startY = 0;
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (isDrawerOpen) return;
+        pointerDown = true;
+        startX = e.clientX;
+        startY = e.clientY;
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!pointerDown) return;
+        pointerDown = false;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          registerInteraction();
+          if (dx < 0) {
+            goToSlide(currentIndex + 1, 1);
+          } else {
+            goToSlide(currentIndex - 1, -1);
+          }
+        }
+      });
+
+      window.addEventListener('resize', applyScale);
+
+      // =====================================================================
+      // Bootstrapping
+      // =====================================================================
+      buildSlides();
+      renderMenu();
+      applyScale();
+      startAutoplay();
+
+      // Re-measure fonts and trigger opening sequence when fonts load
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          applyScale();
+          runOpeningSequence();
+        });
+      } else {
+        runOpeningSequence();
+      }
+
+      // 3-second failsafe so UI never stays hidden
+      setTimeout(() => {
+        if (!revealFinished) {
+          applyScale();
+          runOpeningSequence();
+        }
+        document.querySelectorAll('.ui-reveal').forEach((el) => {
+          el.classList.add('is-revealed');
+        });
+      }, 3000);
+    })();
+  </script>
+</body>
+</html>
