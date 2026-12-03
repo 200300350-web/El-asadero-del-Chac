@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="theme-color" content="#D4A59A">
   <title>El Asadero del CHAC — Todo al carbón</title>
 
   <!-- Google Fonts: Poppins (500, 600, 700) & Baloo 2 (800) -->
@@ -27,10 +28,13 @@
 
     html, body {
       height: 100%;
+      height: 100dvh;
       width: 100%;
+      max-width: 100%;
       margin: 0;
       padding: 0;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: #D4A59A;
       font-family: 'Poppins', system-ui, sans-serif;
       color: #FFFFFF;
@@ -39,6 +43,8 @@
     }
 
     body {
+      position: fixed;
+      inset: 0;
       touch-action: pan-y;
     }
 
@@ -46,6 +52,9 @@
     .stage {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
       overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
@@ -191,10 +200,14 @@
       }
     }
 
-    /* Fixed UI overlay */
+    /* Fixed UI overlay (overflow: hidden prevents iOS Safari horizontal expansion) */
     .ui {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
       z-index: 10;
       pointer-events: none;
     }
@@ -232,7 +245,7 @@
 
     /* Header row */
     .header {
-      position: fixed;
+      position: absolute;
       left: calc(50 * var(--n));
       right: calc(50 * var(--n));
       top: calc(26 * var(--n));
@@ -309,7 +322,7 @@
 
     /* Bottom controls */
     .order-now {
-      position: fixed;
+      position: absolute;
       left: 50%;
       transform: translateX(-50%);
       bottom: calc(36 * var(--n));
@@ -328,7 +341,7 @@
     }
 
     .arrow-btn {
-      position: fixed;
+      position: absolute;
       bottom: calc(30 * var(--n));
       width: calc(52 * var(--n));
       height: calc(52 * var(--n));
@@ -359,29 +372,30 @@
 
     /* Mobile & Tablet layout (vw <= 820 || vh > vw) */
     html.is-mobile .header {
-      left: 16px;
-      right: 16px;
-      top: 14px;
-      height: 40px;
+      left: 14px;
+      right: 14px;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      height: 36px;
     }
 
     html.is-mobile .logo {
-      font-size: clamp(16px, 4.6vw, 20px);
+      font-size: clamp(15px, 4.3vw, 19px);
     }
 
     html.is-mobile .account {
-      font-size: clamp(13px, 3.5vw, 15px);
-      gap: 8px;
+      font-size: clamp(12px, 3.2vw, 14px);
+      gap: 6px;
     }
 
     html.is-mobile .tabs {
-      position: fixed;
-      top: 56px;
-      left: 50%;
-      transform: translateX(-50%);
-      gap: clamp(9px, 3vw, 18px);
-      font-size: clamp(11.5px, 3.2vw, 14px);
-      max-width: calc(100vw - 16px);
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      transform: none;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: clamp(11px, 3.05vw, 13.5px);
     }
 
     html.is-mobile .tab-btn {
@@ -389,19 +403,20 @@
     }
 
     html.is-mobile .hero-dish {
-      padding: 0 12px;
+      padding: 0 8px;
     }
 
     html.is-mobile .order-now {
-      font-size: 15px;
+      font-size: 14.5px;
+      letter-spacing: 0.18em;
       bottom: max(22px, env(safe-area-inset-bottom, 22px));
       padding: 10px 18px;
     }
 
     html.is-mobile .arrow-btn {
-      width: 48px;
-      height: 48px;
-      bottom: max(12px, calc(env(safe-area-inset-bottom, 12px) - 2px));
+      width: 44px;
+      height: 44px;
+      bottom: max(15px, calc(env(safe-area-inset-bottom, 15px) - 2px));
     }
 
     html.is-mobile .arrow-btn--prev {
@@ -413,8 +428,8 @@
     }
 
     html.is-mobile .arrow-btn svg {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
     }
 
     /* =====================================================================
@@ -428,12 +443,14 @@
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
     }
 
     .drawer-backdrop.is-open {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
     }
 
@@ -442,11 +459,11 @@
       top: 0;
       right: 0;
       bottom: 0;
-      height: 100vh;
+      height: 100%;
       height: 100dvh;
-      width: min(440px, 100vw);
+      width: min(440px, 100%);
       z-index: 40;
-      background: rgba(28, 18, 15, 0.88);
+      background: rgba(28, 18, 15, 0.9);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border-left: 1px solid rgba(255, 255, 255, 0.16);
@@ -454,16 +471,21 @@
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
-      transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.3, 1);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.3, 1), visibility 0s linear 0.42s;
       box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
     }
 
     .drawer.is-open {
       transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
+      transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.3, 1), visibility 0s linear 0s;
     }
 
     .drawer-header {
-      padding: 20px 22px 14px;
+      padding: max(20px, env(safe-area-inset-top, 20px)) 20px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
@@ -511,7 +533,8 @@
     .drawer-body {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 22px 20px;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 20px 20px;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
     }
@@ -604,13 +627,13 @@
     }
 
     .drawer-footer {
-      padding: 14px 22px max(18px, env(safe-area-inset-bottom, 18px));
+      padding: 14px 20px max(18px, env(safe-area-inset-bottom, 18px));
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(18, 11, 9, 0.65);
       flex-shrink: 0;
     }
 
-    /* Modality selector: Recoger en sucursal vs Comer ahí */
+    /* Modality selector: Recoger en sucursal vs A domicilio */
     .mode-selector {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -706,8 +729,14 @@
       background: rgba(255, 255, 255, 0.08);
       color: #FFFFFF;
       font-family: 'Poppins', system-ui, sans-serif;
-      font-size: 13px;
+      font-size: 16px;
       outline: none;
+    }
+
+    @media (min-width: 821px) {
+      .order-input {
+        font-size: 13px;
+      }
     }
 
     .order-input::placeholder {
@@ -1049,7 +1078,7 @@
       };
 
       // =====================================================================
-      // Five Menu Slides for El Asadero del CHAC (with img/*.png + SVG fallback)
+      // Five Menu Slides for El Asadero del CHAC (centered mobile boxes)
       // =====================================================================
       const SLIDES = [
         {
@@ -1058,7 +1087,7 @@
           imgSrc: 'img/poc-chuc.png',
           heroSvg: SVGS.heroPocChuc,
           heroBox: [430, 220, 580, 480],
-          mobileHeroBox: [445, 290, 550, 430],
+          mobileHeroBox: [460, 300, 520, 400],
           pieces: [
             ['cabbage',       372, 165, 120,   0, false, 'floaters'],
             ['ember',         960, 224, 114,  14, false, 'floaters'],
@@ -1075,7 +1104,7 @@
           imgSrc: 'img/campechana.png',
           heroSvg: SVGS.heroCampechana,
           heroBox: [430, 220, 580, 480],
-          mobileHeroBox: [445, 290, 550, 430],
+          mobileHeroBox: [460, 300, 520, 400],
           pieces: [
             ['chili',         372, 162, 132, -24, false, 'floaters'],
             ['cabbage',       960, 225, 128,  12, false, 'floaters'],
@@ -1092,7 +1121,7 @@
           imgSrc: 'img/tokio.png',
           heroSvg: SVGS.heroTokio,
           heroBox: [430, 220, 580, 480],
-          mobileHeroBox: [445, 290, 550, 430],
+          mobileHeroBox: [460, 300, 520, 400],
           pieces: [
             ['ember',         380, 152, 122, -12, false, 'floaters'],
             ['chili',         966, 220, 134,  14, true,  'floaters'],
@@ -1109,7 +1138,7 @@
           imgSrc: 'img/quesadilla.png',
           heroSvg: SVGS.heroQuesadilla,
           heroBox: [440, 225, 560, 460],
-          mobileHeroBox: [450, 295, 540, 420],
+          mobileHeroBox: [465, 305, 510, 390],
           pieces: [
             ['cheese',        374, 148, 130,  -8, false, 'floaters'],
             ['ember',         955, 222, 118,  20, false, 'floaters'],
@@ -1126,7 +1155,7 @@
           imgSrc: 'img/bebidas.png',
           heroSvg: SVGS.heroBebidas,
           heroBox: [480, 145, 480, 560],
-          mobileHeroBox: [480, 245, 480, 490],
+          mobileHeroBox: [495, 255, 450, 445],
           pieces: [
             ['iceCube',       378, 165, 118, -12, false, 'floaters'],
             ['cinnamon',      965, 222, 128,  18, false, 'floaters'],
@@ -1218,6 +1247,7 @@
       // State & DOM References
       // =====================================================================
       const stage = document.getElementById('stage');
+      const themeColorMeta = document.getElementById('theme-color');
       const tabs = Array.from(document.querySelectorAll('.tab-btn'));
       const underline = document.getElementById('tab-underline');
       const btnPrev = document.getElementById('ui-prev');
@@ -1266,6 +1296,14 @@
       // Offscreen canvas for measuring Poppins 700 ink width
       const measureCanvas = document.createElement('canvas');
       const measureCtx = measureCanvas.getContext('2d');
+
+      function syncThemeColor(color) {
+        document.documentElement.style.backgroundColor = color;
+        document.body.style.backgroundColor = color;
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', color);
+        }
+      }
 
       /**
        * Automatically removes solid white outer backgrounds via border flood-fill
@@ -1513,19 +1551,18 @@
       /**
        * Size and vertically align each giant word & hero box for desktop vs mobile
        */
-      function layoutSlides() {
-        const vw = window.innerWidth;
+      function layoutSlides(vw) {
         const visibleFrameWidth = isMobile
-          ? Math.min(1440, vw / unitPx) * 0.92
+          ? Math.min(1440, vw / unitPx) * 0.88
           : 1330;
         const targetMaxWidth = isMobile ? visibleFrameWidth : 1400;
 
         // On mobile, place the giant word slightly higher so both the dish name
         // and the full taco/quesadilla photo stand out clearly without overlapping.
-        const capCenterY = isMobile ? 252 : 403.5;
+        const capCenterY = isMobile ? 250 : 403.5;
 
         slideRefs.forEach(({ wordEl, heroEl, data }) => {
-          const defaultSize = 445;
+          const defaultSize = isMobile ? 260 : 445;
           const inkAt100Default = measureInkWidth(data.name, 0.005);
           const inkAtDefault = inkAt100Default * (defaultSize / 100);
 
@@ -1555,26 +1592,26 @@
       }
 
       /**
-       * Compute responsive design unit --u and mobile class
+       * Compute responsive design unit --u and mobile class using accurate viewport size
        */
       function applyScale() {
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
+        const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
         isMobile = vw <= 820 || vh > vw;
 
         document.documentElement.classList.toggle('is-mobile', isMobile);
 
         if (isMobile) {
-          unitPx = Math.min(vw / 640, (vh - 200) / 620);
+          unitPx = Math.min(vw / 640, (vh - 180) / 620);
           unitPx = Math.max(0.2, unitPx);
-          document.documentElement.style.setProperty('--fy', '8px');
+          document.documentElement.style.setProperty('--fy', '4px');
         } else {
           unitPx = Math.min(vw / 1440, vh / 900);
           document.documentElement.style.setProperty('--fy', '0px');
         }
 
         document.documentElement.style.setProperty('--u', `${unitPx}px`);
-        layoutSlides();
+        layoutSlides(vw);
         updateUnderline(false);
       }
 
@@ -1643,7 +1680,7 @@
         });
         currentIndex = nextIndex;
         updateUnderline(true);
-        document.body.style.backgroundColor = slideB.data.color;
+        syncThemeColor(slideB.data.color);
 
         // Instant swap for reduced motion
         if (prefersReducedMotion) {
@@ -2042,10 +2079,14 @@
       });
 
       window.addEventListener('resize', applyScale);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', applyScale);
+      }
 
       // =====================================================================
       // Bootstrapping
       // =====================================================================
+      syncThemeColor(SLIDES[0].color);
       buildSlides();
       renderMenu();
       applyScale();
